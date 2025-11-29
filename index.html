@@ -1,0 +1,159 @@
+// Application state - Load from memory or initialize
+        let state = {
+            currentPage: 'dashboard',
+            studySession: {
+                active: false,
+                timer: 0,
+                timerInterval: null,
+                currentCard: 0,
+                totalCards: 0,
+                deckId: null,
+                deckName: '',
+                isPaused: false,
+                cardsToStudy: [],
+                reviewedCards: []
+            },
+            decks: [
+                {
+                    id: 'medicine',
+                    name: 'Medicine',
+                    description: 'Medical terminology and concepts',
+                    color: '#6366f1',
+                    category: 'medicine',
+                    subdecks: [
+                        { id: 'cardiology', name: 'Cardiology', cards: 0 },
+                        { id: 'neurology', name: 'Neurology', cards: 0 },
+                        { id: 'pulmonology', name: 'Pulmonology', cards: 0 }
+                    ],
+                    createdAt: Date.now()
+                },
+                {
+                    id: 'spanish',
+                    name: 'Spanish Vocabulary',
+                    description: 'Common Spanish words and phrases',
+                    color: '#10b981',
+                    category: 'language',
+                    subdecks: [
+                        { id: 'food-dining', name: 'Food & Dining', cards: 0 },
+                        { id: 'shopping', name: 'Shopping', cards: 0 }
+                    ],
+                    createdAt: Date.now()
+                },
+                {
+                    id: 'javascript',
+                    name: 'JavaScript Concepts',
+                    description: 'Core JavaScript programming concepts',
+                    color: '#f59e0b',
+                    category: 'programming',
+                    subdecks: [],
+                    createdAt: Date.now()
+                }
+            ],
+            settings: {
+                dailyNewCards: 20,
+                dailyReviewCards: 100,
+                defaultEase: 2.5,
+                studyTimerEnabled: true,
+                theme: 'dark'
+            },
+            cards: [
+                {
+                    id: 'card-1',
+                    front: 'What is the normal heart rate for adults at rest?',
+                    back: '60-100 beats per minute',
+                    deck: 'medicine',
+                    subdeck: null,
+                    tags: ['vital-signs', 'cardiology'],
+                    image: null,
+                    createdAt: Date.now(),
+                    // SRS data
+                    interval: 0,
+                    easeFactor: 2.5,
+                    repetitions: 0,
+                    nextReview: Date.now(),
+                    lastReview: null
+                },
+                {
+                    id: 'card-2',
+                    front: 'What does ECG stand for?',
+                    back: 'Electrocardiogram',
+                    deck: 'medicine',
+                    subdeck: 'cardiology',
+                    tags: ['cardiology', 'terminology'],
+                    image: null,
+                    createdAt: Date.now(),
+                    interval: 0,
+                    easeFactor: 2.5,
+                    repetitions: 0,
+                    nextReview: Date.now(),
+                    lastReview: null
+                },
+                {
+                    id: 'card-3',
+                    front: 'How do you say "hello" in Spanish?',
+                    back: 'Hola',
+                    deck: 'spanish',
+                    subdeck: null,
+                    tags: ['greetings', 'basic'],
+                    image: null,
+                    createdAt: Date.now(),
+                    interval: 0,
+                    easeFactor: 2.5,
+                    repetitions: 0,
+                    nextReview: Date.now(),
+                    lastReview: null
+                },
+                {
+                    id: 'card-4',
+                    front: 'What is a closure in JavaScript?',
+                    back: 'A closure is a function that has access to variables in its outer (enclosing) lexical scope, even after the outer function has returned.',
+                    deck: 'javascript',
+                    subdeck: null,
+                    tags: ['functions', 'scope'],
+                    image: null,
+                    createdAt: Date.now(),
+                    interval: 0,
+                    easeFactor: 2.5,
+                    repetitions: 0,
+                    nextReview: Date.now(),
+                    lastReview: null
+                }
+            ],
+            stats: {
+                totalCardsStudied: 0,
+                studyStreak: 0,
+                lastStudyDate: null,
+                totalStudyTime: 0
+            }
+        };
+
+        // Initialize state from memory
+        function initializeState() {
+            try {
+                const savedState = JSON.parse(localStorage.getItem('flashmaster-state') || '{}');
+                if (savedState.cards && savedState.decks) {
+                    state = { ...state, ...savedState };
+                    // Clear any active study session on page load
+                    state.studySession.active = false;
+                    state.studySession.timerInterval = null;
+                }
+            } catch (e) {
+                console.warn('Could not load saved state:', e);
+            }
+        }
+
+        // Save state to memory
+        function saveState() {
+            try {
+                const stateToSave = {
+                    ...state,
+                    studySession: {
+                        ...state.studySession,
+                        timerInterval: null // Don't save timer interval
+                    }
+                };
+                localStorage.setItem('flashmaster-state', JSON.stringify(stateToSave));
+            } catch (e) {
+                console.warn('Could not save state:', e);
+            }
+        }
